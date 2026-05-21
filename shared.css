@@ -1,0 +1,93 @@
+:root{
+  --bg:#0b0d14; --surface:#13161f; --surface2:#1c2030; --surface3:#242840;
+  --cv:#00b4d8; --cv2:#48cae4; --cv3:#90e0ef;
+  --green:#3ecf8e; --amber:#f7c948; --purple:#8b7cf8;
+  --coral:#f76e6e; --pink:#e879f9; --blue:#3e8ef7;
+  --text:#eceef5; --muted:#7a7f9a; --border:#1e2235; --border2:#2a2e45;
+  --mono:'JetBrains Mono','Fira Code','Cascadia Code',monospace;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:stretch}
+
+/* ── nav ── */
+.top-nav{display:flex;align-items:center;gap:12px;padding:12px 24px 0;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:100;flex-wrap:wrap;padding-right:90px}
+.nav-home{color:var(--cv);font-size:20px;text-decoration:none;line-height:1;padding-bottom:12px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.nav-home::after{content:"← Modules";font-size:11px;font-weight:600;color:var(--muted);transition:color .15s}
+.nav-home:hover::after{color:var(--text)}
+.nav-title{font-weight:700;font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:12px}
+#stepNav{flex-basis:100%;justify-content:center;padding:8px 0 10px;gap:8px;display:flex;flex-wrap:wrap}
+.step-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.step-btn.active{background:var(--cv);color:#000;border-color:var(--cv)}
+.step-btn:hover:not(.active){border-color:var(--cv);color:var(--text)}
+
+/* ── main ── */
+.main{max-width:860px;margin:0 auto;padding:40px 24px;width:100%}
+.step-section{display:none}.step-section.active{display:block}
+
+/* ── card ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px}
+.card-title{font-size:13px;font-weight:700;color:var(--cv);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px}
+
+/* ── code block ── */
+.editor-wrap{border-radius:10px;overflow:hidden;border:1px solid var(--border2);margin-bottom:16px}
+.editor-header{background:#0e1118;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.editor-lang{font-size:11px;font-weight:700;color:var(--cv);letter-spacing:1px;text-transform:uppercase}
+.code-area{background:#080a10;padding:16px;margin:0;display:block;width:100%;font-family:var(--mono);font-size:13px;line-height:1.75;color:#cdd6f4;overflow-x:auto;white-space:pre}
+
+/* ── output image ── */
+.output-wrap{margin-bottom:20px}
+.output-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.output-img{border-radius:8px;border:1px solid var(--border2);max-width:100%;display:block;image-rendering:pixelated}
+.output-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.output-row .output-img{flex:1;min-width:120px;max-width:100%}
+
+/* ── syntax highlight ── */
+.ck{color:#cba6f7}   /* keyword: import, def, for, if, class */
+.cv{color:#a6e3a1}   /* value/variable */
+.ct{color:#89dceb}   /* type / cv2 / np */
+.cm{color:#585b70;font-style:italic}  /* comment */
+.cr{color:#f38ba8}   /* special/error */
+.cp{color:#fab387}   /* function call */
+.cs{color:#a6e3a1}   /* string */
+.ca{color:#f9e2af}   /* attribute / number */
+
+/* ── cbox (inline code) ── */
+.cbox{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:12px 16px;font-family:var(--mono);font-size:13px;line-height:1.85;margin-bottom:12px;overflow-x:auto;white-space:pre}
+
+/* ── rule/info boxes ── */
+.rule-box{border-left:3px solid var(--cv);background:rgba(0,180,216,.07);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px;line-height:1.6}
+.rule-box.green{border-color:var(--green);background:rgba(62,207,142,.07)}
+.rule-box.amber{border-color:var(--amber);background:rgba(247,201,72,.07)}
+.rule-box.coral{border-color:var(--coral);background:rgba(247,110,110,.07)}
+.rule-box.purple{border-color:var(--purple);background:rgba(139,124,248,.07)}
+.info{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:16px}
+
+/* ── typography ── */
+h2{font-size:24px;font-weight:800;margin-bottom:8px;color:var(--text)}
+h3{font-size:16px;font-weight:700;margin-bottom:10px;color:var(--text)}
+.tag{display:inline-block;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.3px}
+.tag-cv{background:rgba(0,180,216,.15);color:var(--cv)}
+.tag-ok{background:rgba(62,207,142,.15);color:var(--green)}
+.tag-warn{background:rgba(247,201,72,.15);color:var(--amber)}
+
+/* ── two-col ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+@media(max-width:600px){.two-col{grid-template-columns:1fr}}
+
+/* ── table ── */
+.data-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+.data-table th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border2);font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.data-table td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table td:first-child{color:var(--cv);font-weight:600}
+
+/* ── concept pill row ── */
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;background:var(--surface2);color:var(--muted);font-family:var(--mono)}
+.pill.hi{background:rgba(0,180,216,.12);color:var(--cv)}
+
+/* ── scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer Vision with OpenCV</title>
+<script src="lang.js"></script>
+<style>
+  :root{
+    --bg:#0b0d14; --surface:#13161f; --surface2:#1c2030; --surface3:#242840;
+    --cv:#00b4d8; --cv2:#48cae4; --cv3:#90e0ef;
+    --green:#3ecf8e; --amber:#f7c948; --purple:#8b7cf8;
+    --coral:#f76e6e; --pink:#e879f9; --blue:#3e8ef7;
+    --text:#eceef5; --muted:#7a7f9a; --border:#1e2235; --border2:#2a2e45;
+    --mono:'JetBrains Mono','Fira Code',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden}
+
+  /* ── glow bg ── */
+  .bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .bg-glow::before{content:'';position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(0,180,216,.12) 0%,transparent 65%);top:-200px;left:50%;transform:translateX(-50%)}
+  .bg-glow::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,248,.07) 0%,transparent 65%);bottom:-100px;right:10%}
+
+  /* ── hero ── */
+  .hero{position:relative;z-index:1;text-align:center;padding:64px 24px 56px;max-width:900px;margin:0 auto}
+  .hero-icon{font-size:72px;line-height:1;display:block;margin-bottom:20px;filter:drop-shadow(0 0 32px rgba(0,180,216,.45));animation:float 3.5s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  .badge-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:28px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:.4px;border:1px solid}
+  .badge-cv{background:rgba(0,180,216,.12);color:var(--cv);border-color:rgba(0,180,216,.3)}
+  .badge-run{background:rgba(62,207,142,.1);color:var(--green);border-color:rgba(62,207,142,.25)}
+  .badge-py{background:rgba(139,124,248,.1);color:var(--purple);border-color:rgba(139,124,248,.25)}
+
+  h1{font-size:clamp(36px,7vw,68px);font-weight:900;line-height:1.05;letter-spacing:-1.5px;margin-bottom:18px}
+  h1 .line1{display:block;background:linear-gradient(95deg,#fff 30%,var(--cv3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  h1 .line2{display:block;background:linear-gradient(95deg,var(--cv2),var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .subtitle{font-size:17px;color:var(--muted);line-height:1.65;max-width:600px;margin:0 auto 36px}
+
+  .stats{display:flex;justify-content:center;gap:32px;flex-wrap:wrap}
+  .stat{text-align:center}
+  .stat-num{font-size:26px;font-weight:800;color:var(--text)}
+  .stat-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+
+  /* ── divider ── */
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:48px auto;max-width:900px;position:relative;z-index:1}
+
+  /* ── grid ── */
+  .grid-wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 24px 80px}
+  .section-label{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:40px}
+  @media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:480px){.grid{grid-template-columns:1fr}}
+
+  /* ── card ── */
+  .card{position:relative;background:var(--surface);border:1px solid var(--border2);border-radius:18px;padding:26px 22px 22px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;display:flex;flex-direction:column;overflow:hidden}
+  .card::after{content:'';position:absolute;inset:0;border-radius:18px;background:radial-gradient(ellipse at 30% 0%,var(--c,var(--cv)) 0%,transparent 60%);opacity:0;transition:opacity .25s;pointer-events:none}
+  .card:hover{border-color:var(--c,var(--cv));transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 0 1px var(--c,var(--cv)) inset}
+  .card:hover::after{opacity:.07}
+
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+  .card-num{font-size:11px;font-weight:800;color:var(--c,var(--cv));letter-spacing:1.2px;text-transform:uppercase;opacity:.85}
+  .card-icon{font-size:30px;line-height:1}
+  .card h2{font-size:17px;font-weight:800;margin-bottom:8px;color:var(--text)}
+  .card p{font-size:12.5px;color:var(--muted);line-height:1.6;flex:1}
+  .card-footer{margin-top:16px;display:flex;gap:6px;flex-wrap:wrap}
+  .pill{display:inline-block;padding:2px 9px;border-radius:6px;font-size:10.5px;font-weight:700;background:var(--surface3);color:var(--muted);letter-spacing:.2px;font-family:var(--mono)}
+  .pill.hi{background:rgba(0,180,216,.12);color:var(--cv)}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<div class="hero">
+  <span class="hero-icon">👁️</span>
+
+  <div class="badge-row">
+    <span class="badge badge-cv">OpenCV 4.13</span>
+    <span class="badge badge-run">▶ Tested Code</span>
+    <span class="badge badge-py">Python 3</span>
+  </div>
+
+  <h1>
+    <span class="line1">Computer Vision</span>
+    <span class="line2">with OpenCV</span>
+  </h1>
+  <p class="subtitle">12 hands-on modules — from reading pixels to YOLO object detection. Every code example is tested and produces real output images. No setup except <code>pip install opencv-python-headless</code>.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">12</div><div class="stat-lbl">modules</div></div>
+    <div class="stat"><div class="stat-num">91</div><div class="stat-lbl">output images</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">test accuracy (mod 11)</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-lbl">internet required</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="grid-wrap">
+  <div class="section-label">Foundations</div>
+  <div class="grid">
+
+    <a class="card" href="01_introduction.html" style="--c:var(--cv)">
+      <div class="card-top"><div class="card-num">Module 01</div><span class="card-icon">📸</span></div>
+      <h2>Introduction</h2>
+      <p>What OpenCV is. Reading images, inspecting shape/dtype, BGR channels, pixel access, drawing primitives.</p>
+      <div class="card-footer"><span class="pill hi">imread</span><span class="pill">ndarray</span><span class="pill">BGR</span></div>
+    </a>
+
+    <a class="card" href="02_color_spaces.html" style="--c:var(--green)">
+      <div class="card-top"><div class="card-num">Module 02</div><span class="card-icon">🌈</span></div>
+      <h2>Color Spaces</h2>
+      <p>Convert BGR→Grayscale, HSV, LAB, YCrCb. Use HSV for robust color-range masking regardless of brightness.</p>
+      <div class="card-footer"><span class="pill hi">cvtColor</span><span class="pill">HSV</span><span class="pill">inRange</span></div>
+    </a>
+
+    <a class="card" href="03_histogram_filtering.html" style="--c:var(--amber)">
+      <div class="card-top"><div class="card-num">Module 03</div><span class="card-icon">📊</span></div>
+      <h2>Histogram & Filtering</h2>
+      <p>calcHist, CLAHE equalisation. Box, Gaussian, median, bilateral filters. Morphological erosion, dilation, open, close.</p>
+      <div class="card-footer"><span class="pill hi">CLAHE</span><span class="pill">bilateral</span><span class="pill">morphology</span></div>
+    </a>
+
+    <a class="card" href="04_edge_detection.html" style="--c:var(--coral)">
+      <div class="card-top"><div class="card-num">Module 04</div><span class="card-icon">✏️</span></div>
+      <h2>Edge Detection</h2>
+      <p>Sobel gradient X/Y, Laplacian second derivative, Canny multi-stage pipeline with double thresholding.</p>
+      <div class="card-footer"><span class="pill hi">Canny</span><span class="pill">Sobel</span><span class="pill">Laplacian</span></div>
+    </a>
+
+    <a class="card" href="05_quantization.html" style="--c:var(--purple)">
+      <div class="card-top"><div class="card-num">Module 05</div><span class="card-icon">🎨</span></div>
+      <h2>Quantization</h2>
+      <p>Reduce color count with uniform bit-masking and k-means clustering. Compare quality with PSNR metric.</p>
+      <div class="card-footer"><span class="pill hi">kmeans</span><span class="pill">palette</span><span class="pill">PSNR</span></div>
+    </a>
+
+    <a class="card" href="06_features_sift.html" style="--c:var(--blue)">
+      <div class="card-top"><div class="card-num">Module 06</div><span class="card-icon">🔍</span></div>
+      <h2>Features & SIFT</h2>
+      <p>Harris corners, FAST, ORB (32-byte), SIFT (128-float). Lowe's ratio test matching. RANSAC homography.</p>
+      <div class="card-footer"><span class="pill hi">SIFT</span><span class="pill">ORB</span><span class="pill">homography</span></div>
+    </a>
+
+  </div>
+
+  <div class="section-label">Geometry & Vision</div>
+  <div class="grid">
+
+    <a class="card" href="07_affine_transform.html" style="--c:var(--green)">
+      <div class="card-top"><div class="card-num">Module 07</div><span class="card-icon">🔄</span></div>
+      <h2>Affine Transform</h2>
+      <p>Translation, rotation, scale, shear, 3-point affine. Perspective warp from 4 points. Document de-warp.</p>
+      <div class="card-footer"><span class="pill hi">warpAffine</span><span class="pill">perspective</span><span class="pill">dewarp</span></div>
+    </a>
+
+    <a class="card" href="08_face_detection.html" style="--c:var(--pink)">
+      <div class="card-top"><div class="card-num">Module 08</div><span class="card-icon">😶</span></div>
+      <h2>Face Detection</h2>
+      <p>Viola-Jones Haar cascade detects face + eyes. Template matching (score=1.0). ORB cross-image matching.</p>
+      <div class="card-footer"><span class="pill hi">Haar</span><span class="pill">cascade</span><span class="pill">template</span></div>
+    </a>
+
+    <a class="card" href="09_object_tracking.html" style="--c:var(--amber)">
+      <div class="card-top"><div class="card-num">Module 09</div><span class="card-icon">🎯</span></div>
+      <h2>Object Tracking</h2>
+      <p>MOG2/KNN background subtraction. Contour tracker with trajectory. MeanShift, CAMShift, MIL tracker.</p>
+      <div class="card-footer"><span class="pill hi">MOG2</span><span class="pill">MeanShift</span><span class="pill">MIL</span></div>
+    </a>
+
+    <a class="card" href="10_optical_flow.html" style="--c:var(--cv)">
+      <div class="card-top"><div class="card-num">Module 10</div><span class="card-icon">💨</span></div>
+      <h2>Optical Flow</h2>
+      <p>Lucas-Kanade sparse tracking with pyramid. Farneback dense flow per pixel. HSV color-wheel visualisation.</p>
+      <div class="card-footer"><span class="pill hi">Farneback</span><span class="pill">LK sparse</span><span class="pill">HSV vis</span></div>
+    </a>
+
+    <a class="card" href="11_cnn_classification.html" style="--c:var(--coral)">
+      <div class="card-top"><div class="card-num">Module 11</div><span class="card-icon">🧠</span></div>
+      <h2>CNN Classification</h2>
+      <p>CNN layer visualisation, HOG feature extraction, MLP training (100% acc), OpenCV DNN module with ONNX.</p>
+      <div class="card-footer"><span class="pill hi">HOG</span><span class="pill">MLP</span><span class="pill">cv2.dnn</span></div>
+    </a>
+
+    <a class="card" href="12_yolo.html" style="--c:var(--green)">
+      <div class="card-top"><div class="card-num">Module 12</div><span class="card-icon">🚀</span></div>
+      <h2>YOLO</h2>
+      <p>Grid anchors, NMS from scratch (8→3 boxes), cv2.dnn blob preprocessing, full YOLOv8 training & export.</p>
+      <div class="card-footer"><span class="pill hi">YOLOv8</span><span class="pill">NMS</span><span class="pill">ONNX export</span></div>
+    </a>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Setup banner -->
+  <div style="background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:32px 36px">
+    <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--cv);text-transform:uppercase;margin-bottom:10px">Quick Start</div>
+    <div style="font-size:19px;font-weight:800;color:var(--text);margin-bottom:16px">Run any module in 30 seconds</div>
+    <div style="background:#080a10;border:1px solid var(--border2);border-radius:10px;padding:16px 20px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:13px;line-height:2">
+      <span style="color:#585b70"># Clone and create venv</span><br>
+      <span style="color:#cba6f7">git</span> <span style="color:#a6e3a1">clone</span> &lt;repo&gt; cv-learn &amp;&amp; <span style="color:#cba6f7">cd</span> cv-learn<br>
+      <span style="color:#cba6f7">python3</span> -m venv .venv &amp;&amp; <span style="color:#cba6f7">source</span> .venv/bin/activate<br>
+      <span style="color:#cba6f7">pip install</span> <span style="color:#a6e3a1">opencv-python-headless numpy scikit-learn pillow</span><br>
+      <span style="color:#585b70"># Run a module</span><br>
+      <span style="color:#cba6f7">python3</span> <span style="color:#89dceb">04_edge_detection/edge_detection.py</span><br>
+      <span style="color:#585b70"># Output images saved to 04_edge_detection/output/</span>
+    </div>
+  </div>
+</div>
+
+<script>
+window.onLangChange = function(){ if(window.applyLang) applyLang(); }
+</script>
+</body>
+</html>
