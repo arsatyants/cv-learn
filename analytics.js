@@ -41,11 +41,12 @@ async function registerSession() {
 async function removeSession() {
   if (!FIREBASE_URL) return;
   clearInterval(_heartbeat);
-  // keepalive so it fires even during page unload
-  navigator.sendBeacon && navigator.sendBeacon(
-    `${FIREBASE_URL}/sessions/${SESSION_ID}.json`,
-    new Blob(['null'], { type: 'application/json' })
-  );
+  fetch(`${FIREBASE_URL}/sessions/${SESSION_ID}.json`, {
+    method: 'PUT',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json' },
+    body: 'null',
+  }).catch(() => {});
 }
 
 async function getOnline() {
